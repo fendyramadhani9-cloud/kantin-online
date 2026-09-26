@@ -1,0 +1,16 @@
+{
+  "name": "kantin-online",
+  "version": "1.0.0",
+  "description": "Kantin Digital SMK Negeri 1 Banyumas — Monorepo Foundation",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test"
+  },
+  "keywords": [
+    "kantin-online",
+    "smk-banyumas"
+  ],
+  "author": "Kantin Digital Team",
+  "license": "ISC"
+}
