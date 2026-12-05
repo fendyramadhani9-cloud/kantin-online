@@ -1,6 +1,15 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kantin_secret_fallback_key';
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('JWT_SECRET wajib diset di environment variable pada mode production.');
+    }
+    return 'dev_only_kantin_jwt_secret';
+  }
+  return secret;
+}
 
 /**
  * Middleware verifikasi token JWT
@@ -19,7 +28,7 @@ function verifyToken(req, res, next) {
     : authHeader.trim();
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
     req.user = decoded;
     next();
   } catch (error) {
@@ -56,5 +65,6 @@ function requireRole(allowedRoles = []) {
 
 module.exports = {
   verifyToken,
-  requireRole
+  requireRole,
+  getJwtSecret
 };

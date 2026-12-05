@@ -206,3 +206,141 @@ CREATE INDEX IF NOT EXISTS idx_pesanan_status ON pesanan(status_pesanan);
 CREATE INDEX IF NOT EXISTS idx_detail_pesanan_pesanan ON detail_pesanan(pesanan_id);
 CREATE INDEX IF NOT EXISTS idx_notifikasi_user ON notifikasi(user_id);
 CREATE INDEX IF NOT EXISTS idx_riwayat_pesanan ON riwayat(pesanan_id);
+
+-- 18. ATOMIC CHECKOUT RPC (Mencegah race condition / stok minus)
+CREATE OR REPLACE FUNCTION checkout_pesanan_atomic(
+    p_pesanan_id VARCHAR(32),
+    p_siswa_id VARCHAR(32),
+    p_kantin_id VARCHAR(32),
+    p_metode_bayar metode_pembayaran,
+    p_items JSONB
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    v_item JSONB;
+    v_menu RECORD;
+    v_qty INT;
+    v_subtotal NUMERIC(12,2);
+    v_total NUMERIC(12,2) := 0;
+    v_detail_id VARCHAR(32);
+    v_pay_id VARCHAR(32);
+    v_qris_id VARCHAR(32);
+    v_idx INT := 0;
+BEGIN
+    IF jsonb_array_length(p_items) = 0 THEN
+        RAISE EXCEPTION 'Keranjang belanja kosong';
+    END IF;
+
+    -- Hitung total & kunci baris menu secara atomik
+    FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
+    LOOP
+        v_qty := COALESCE((v_item->>'qty')::INT, 0);
+        IF v_qty <= 0 THEN
+            RAISE EXCEPTION 'Jumlah item harus lebih dari 0';
+        END IF;
+
+        SELECT id, kantin_id, nama_menu, harga, stok, status
+        INTO v_menu
+        FROM menu
+        WHERE id = (v_item->>'menuId')
+        FOR UPDATE;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Menu % tidak ditemukan', (v_item->>'menuId');
+        END IF;
+
+        IF v_menu.kantin_id <> p_kantin_id THEN
+            RAISE EXCEPTION 'Menu % bukan milik kantin yang dipilih', v_menu.nama_menu;
+        END IF;
+
+        IF v_menu.status <> 'Tersedia' OR v_menu.stok < v_qty THEN
+            RAISE EXCEPTION 'Stok menu % tidak mencukupi (tersisa %)', v_menu.nama_menu, v_menu.stok;
+        END IF;
+
+        v_subtotal := v_menu.harga * v_qty;
+        v_total := v_total + v_subtotal;
+    END LOOP;
+
+    -- Buat header pesanan
+    INSERT INTO pesanan (id, siswa_id, kantin_id, total_harga, metode_bayar, status_bayar, status_pesanan)
+    VALUES (p_pesanan_id, p_siswa_id, p_kantin_id, v_total, p_metode_bayar, 'Menunggu Pembayaran', 'Menunggu Konfirmasi');
+
+    -- Insert detail & kurangi stok
+    FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
+    LOOP
+        v_idx := v_idx + 1;
+        v_qty := (v_item->>'qty')::INT;
+
+        SELECT id, nama_menu, harga, stok
+        INTO v_menu
+        FROM menu
+        WHERE id = (v_item->>'menuId');
+
+        v_detail_id := p_pesanan_id || '-D' || v_idx;
+        v_subtotal := v_menu.harga * v_qty;
+
+        INSERT INTO detail_pesanan (id, pesanan_id, menu_id, nama_menu, harga, qty, subtotal)
+        VALUES (v_detail_id, p_pesanan_id, v_menu.id, v_menu.nama_menu, v_menu.harga, v_qty, v_subtotal);
+
+        UPDATE menu
+        SET stok = stok - v_qty,
+            status = CASE WHEN stok - v_qty <= 0 THEN 'Habis'::status_menu ELSE status END
+        WHERE id = v_menu.id;
+    END LOOP;
+
+    -- Record pembayaran awal
+    v_pay_id := 'PAY-' || substring(p_pesanan_id from 5);
+    INSERT INTO pembayaran (id, pesanan_id, metode_bayar, jumlah, status_bayar)
+    VALUES (v_pay_id, p_pesanan_id, p_metode_bayar, v_total, 'Menunggu Pembayaran');
+
+    -- Jika QRIS, buat record QRIS
+    IF p_metode_bayar = 'QRIS' THEN
+        v_qris_id := 'QRS-' || substring(p_pesanan_id from 5);
+        INSERT INTO qris (id, pesanan_id, qr_string, jumlah, status, expired_at)
+        VALUES (
+            v_qris_id,
+            p_pesanan_id,
+            'KSO|' || p_pesanan_id || '|' || v_total::TEXT || '|' || EXTRACT(EPOCH FROM NOW())::BIGINT::TEXT,
+            v_total,
+            'Aktif',
+            NOW() + INTERVAL '15 minutes'
+        );
+    END IF;
+
+    RETURN jsonb_build_object(
+        'pesananId', p_pesanan_id,
+        'totalHarga', v_total,
+        'metodeBayar', p_metode_bayar
+    );
+END;
+$$;
+
+-- 19. ROW LEVEL SECURITY (RLS)
+-- Backend Express memakai SERVICE_ROLE_KEY; RLS melindungi akses langsung via ANON_KEY.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kantin ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kategori ENABLE ROW LEVEL SECURITY;
+ALTER TABLE menu ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pesanan ENABLE ROW LEVEL SECURITY;
+ALTER TABLE detail_pesanan ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pembayaran ENABLE ROW LEVEL SECURITY;
+ALTER TABLE qris ENABLE ROW LEVEL SECURITY;
+ALTER TABLE riwayat ENABLE ROW LEVEL SECURITY;
+ALTER TABLE favorit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notifikasi ENABLE ROW LEVEL SECURITY;
+ALTER TABLE setting ENABLE ROW LEVEL SECURITY;
+ALTER TABLE log_activity ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dashboard_cache ENABLE ROW LEVEL SECURITY;
+
+-- Kebijakan baca publik hanya untuk katalog non-sensitif
+DROP POLICY IF EXISTS public_read_kategori ON kategori;
+CREATE POLICY public_read_kategori ON kategori FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS public_read_kantin_aktif ON kantin;
+CREATE POLICY public_read_kantin_aktif ON kantin FOR SELECT USING (status = 'Aktif');
+
+DROP POLICY IF EXISTS public_read_menu ON menu;
+CREATE POLICY public_read_menu ON menu FOR SELECT USING (true);

@@ -12,45 +12,44 @@ INSERT INTO kategori (id, nama_kategori) VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. AKUN KANTIN (Password default: bmskantin1 s/d bmskantin6)
--- Bcrypt hash placeholder (Cost 10) atau plain hash kompatibel
 INSERT INTO kantin (id, nama_kantin, username, password, deskripsi, foto_url, status) VALUES
-('KTN-000001', 'Kantin Nusantara', 'kantin1', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'Kantin favorit siswa dengan menu masakan nusantara lengkap dan harga terjangkau.', '', 'Aktif'),
-('KTN-000002', 'Kantin Sehat Bahagia', 'kantin2', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'Menyediakan makanan higienis, bergizi seimbang, dan bebas pengawet.', '', 'Aktif'),
-('KTN-000003', 'Kantin Barokah', 'kantin3', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'Aneka soto, bakso kuah sedap, dan menu lezat buatan sendiri.', '', 'Aktif'),
-('KTN-000004', 'Kantin Minang Jaya', 'kantin4', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'Cita rasa khas rendang, ayam gulai, dan aneka lauk gurih.', '', 'Aktif'),
-('KTN-000005', 'Kantin Snack Corner', 'kantin5', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'Pilihan camilan hangat, risoles, cireng, dan roti bakar kekinian.', '', 'Aktif'),
-('KTN-000006', 'Kantin Es & Minuman', 'kantin6', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'Pelepas dahaga dengan es teh, jus buah segar, dan susu kedelai.', '', 'Aktif')
+('KTN-000001', 'Kantin Nusantara', 'kantin1', '$2a$10$YIXz31mwBpAq3sz2USGMteBaLlzKSgJhqVArEX.O9XIpiRNtJJ2me', 'Kantin favorit siswa dengan menu masakan nusantara lengkap dan harga terjangkau.', '', 'Aktif'),
+('KTN-000002', 'Kantin Sehat Bahagia', 'kantin2', '$2a$10$qySC1XMjpG8AeYku.RC.u.EV6KmNvvVKGszLUvtdzu68z8OG5ZtSW', 'Menyediakan makanan higienis, bergizi seimbang, dan bebas pengawet.', '', 'Aktif'),
+('KTN-000003', 'Kantin Barokah', 'kantin3', '$2a$10$BFVC8L1Z11xf1UYrsEUGGePNOxotv81VD9gj.3Buu2KCKJH8uAEZW', 'Aneka soto, bakso kuah sedap, dan menu lezat buatan sendiri.', '', 'Aktif'),
+('KTN-000004', 'Kantin Minang Jaya', 'kantin4', '$2a$10$D3hxB9SdlzspuBA.JWemse8iGJH0ymzAEMlKN4uugxDmBnTkCbbZa', 'Cita rasa khas rendang, ayam gulai, dan aneka lauk gurih.', '', 'Aktif'),
+('KTN-000005', 'Kantin Snack Corner', 'kantin5', '$2a$10$aA7307FUIeTnbMirQgfLleYBQE3yQi28hsNegacdy/1OG7udrhgGm', 'Pilihan camilan hangat, risoles, cireng, dan roti bakar kekinian.', '', 'Aktif'),
+('KTN-000006', 'Kantin Es & Minuman', 'kantin6', '$2a$10$a1CWcN/PxNL82kTsccSjm.9dD/EMfu1XmyTCrIYsDu1uHEfIz4/gq', 'Pelepas dahaga dengan es teh, jus buah segar, dan susu kedelai.', '', 'Aktif')
 ON CONFLICT (id) DO NOTHING;
 
 -- 3. AKUN ADMIN (Email/Username: admin1, admin2, admin3 / Password: bmsadmin123)
 INSERT INTO users (id, nama, email, password, kelas, kode, role, status) VALUES
-('ADM-000001', 'Admin 1', 'admin1@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', '', '', 'admin', 'Aktif'),
-('ADM-000002', 'Admin 2', 'admin2@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', '', '', 'admin', 'Aktif'),
-('ADM-000003', 'Admin 3', 'admin3@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', '', '', 'admin', 'Aktif')
+('ADM-000001', 'Admin 1', 'admin1@smkn1bms.sch.id', '$2a$10$BarZFQYVOD1EN9H.bFcEX.cgaZufbYN611PA7Y7eO85Sk53WWd8ju', '', '', 'admin', 'Aktif'),
+('ADM-000002', 'Admin 2', 'admin2@smkn1bms.sch.id', '$2a$10$BarZFQYVOD1EN9H.bFcEX.cgaZufbYN611PA7Y7eO85Sk53WWd8ju', '', '', 'admin', 'Aktif'),
+('ADM-000003', 'Admin 3', 'admin3@smkn1bms.sch.id', '$2a$10$BarZFQYVOD1EN9H.bFcEX.cgaZufbYN611PA7Y7eO85Sk53WWd8ju', '', '', 'admin', 'Aktif')
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. AKUN SISWA DUMMY (20 Siswa / Password default: password123)
 INSERT INTO users (id, nama, email, password, kelas, kode, role, status) VALUES
-('USR-000001', 'Budi Santoso', 'budi.santoso@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 1', '', 'siswa', 'Aktif'),
-('USR-000002', 'Siti Aminah', 'siti.aminah@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 2', '', 'siswa', 'Aktif'),
-('USR-000003', 'Ahmad Fauzi', 'ahmad.fauzi@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 1', '', 'siswa', 'Aktif'),
-('USR-000004', 'Dewi Lestari', 'dewi.lestari@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 2', '', 'siswa', 'Aktif'),
-('USR-000005', 'Rizky Pratama', 'rizky.pratama@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XII MM 1', '', 'siswa', 'Aktif'),
-('USR-000006', 'Putri Wulandari', 'putri.wulandari@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 1', '', 'siswa', 'Aktif'),
-('USR-000007', 'Andi Saputra', 'andi.saputra@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 2', '', 'siswa', 'Aktif'),
-('USR-000008', 'Nur Aisyah', 'nur.aisyah@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 1', '', 'siswa', 'Aktif'),
-('USR-000009', 'Bagus Wibowo', 'bagus.wibowo@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 2', '', 'siswa', 'Aktif'),
-('USR-000010', 'Rina Marlina', 'rina.marlina@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XII MM 1', '', 'siswa', 'Aktif'),
-('USR-000011', 'Fajar Ramadhan', 'fajar.ramadhan@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 1', '', 'siswa', 'Aktif'),
-('USR-000012', 'Indah Permata', 'indah.permata@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 2', '', 'siswa', 'Aktif'),
-('USR-000013', 'Yoga Pratama', 'yoga.pratama@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 1', '', 'siswa', 'Aktif'),
-('USR-000014', 'Wulan Sari', 'wulan.sari@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 2', '', 'siswa', 'Aktif'),
-('USR-000015', 'Doni Kurniawan', 'doni.kurniawan@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XII MM 1', '', 'siswa', 'Aktif'),
-('USR-000016', 'Ayu Anggraini', 'ayu.anggraini@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 1', '', 'siswa', 'Aktif'),
-('USR-000017', 'Eko Prasetyo', 'eko.prasetyo@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'X RPL 2', '', 'siswa', 'Aktif'),
-('USR-000018', 'Fitri Handayani', 'fitri.handayani@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 1', '', 'siswa', 'Aktif'),
-('USR-000019', 'Galih Nugroho', 'galih.nugroho@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XI TKJ 2', '', 'siswa', 'Aktif'),
-('USR-000020', 'Hesti Rahayu', 'hesti.rahayu@smkn1bms.sch.id', '$2a$10$w09u7C4E1lU9qN1hKqV7veq1z4x9t2J3h5r6s7t8u9v0w1x2y3z4a', 'XII MM 1', '', 'siswa', 'Aktif')
+('USR-000001', 'Budi Santoso', 'budi.santoso@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 1', '', 'siswa', 'Aktif'),
+('USR-000002', 'Siti Aminah', 'siti.aminah@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 2', '', 'siswa', 'Aktif'),
+('USR-000003', 'Ahmad Fauzi', 'ahmad.fauzi@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 1', '', 'siswa', 'Aktif'),
+('USR-000004', 'Dewi Lestari', 'dewi.lestari@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 2', '', 'siswa', 'Aktif'),
+('USR-000005', 'Rizky Pratama', 'rizky.pratama@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XII MM 1', '', 'siswa', 'Aktif'),
+('USR-000006', 'Putri Wulandari', 'putri.wulandari@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 1', '', 'siswa', 'Aktif'),
+('USR-000007', 'Andi Saputra', 'andi.saputra@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 2', '', 'siswa', 'Aktif'),
+('USR-000008', 'Nur Aisyah', 'nur.aisyah@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 1', '', 'siswa', 'Aktif'),
+('USR-000009', 'Bagus Wibowo', 'bagus.wibowo@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 2', '', 'siswa', 'Aktif'),
+('USR-000010', 'Rina Marlina', 'rina.marlina@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XII MM 1', '', 'siswa', 'Aktif'),
+('USR-000011', 'Fajar Ramadhan', 'fajar.ramadhan@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 1', '', 'siswa', 'Aktif'),
+('USR-000012', 'Indah Permata', 'indah.permata@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 2', '', 'siswa', 'Aktif'),
+('USR-000013', 'Yoga Pratama', 'yoga.pratama@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 1', '', 'siswa', 'Aktif'),
+('USR-000014', 'Wulan Sari', 'wulan.sari@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 2', '', 'siswa', 'Aktif'),
+('USR-000015', 'Doni Kurniawan', 'doni.kurniawan@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XII MM 1', '', 'siswa', 'Aktif'),
+('USR-000016', 'Ayu Anggraini', 'ayu.anggraini@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 1', '', 'siswa', 'Aktif'),
+('USR-000017', 'Eko Prasetyo', 'eko.prasetyo@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 2', '', 'siswa', 'Aktif'),
+('USR-000018', 'Fitri Handayani', 'fitri.handayani@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 1', '', 'siswa', 'Aktif'),
+('USR-000019', 'Galih Nugroho', 'galih.nugroho@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XI TKJ 2', '', 'siswa', 'Aktif'),
+('USR-000020', 'Hesti Rahayu', 'hesti.rahayu@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'XII MM 1', '', 'siswa', 'Aktif')
 ON CONFLICT (id) DO NOTHING;
 
 -- 5. MENU DUMMY (Sample 18 menu utama dari 54 template)
