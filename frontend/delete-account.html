@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hapus Akun & Data — Kantin Digital SMK Negeri 1 Banyumas</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .legal-wrap { max-width: 560px; margin: 32px auto; padding: 28px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; color: #1f2937; line-height: 1.6; }
+    .legal-wrap h1 { font-size: 1.4rem; margin-bottom: 8px; }
+    .legal-meta { color: #6b7280; font-size: 0.9rem; margin-bottom: 18px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; }
+    .btn-danger { width: 100%; padding: 11px 16px; background: #dc2626; color: #fff; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+    .btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status-msg { margin-top: 14px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .status-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; display: block; }
+    .status-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; display: block; }
+    .legal-nav { display: flex; gap: 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 0.9rem; }
+    .legal-nav a { color: #0f766e; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="legal-wrap">
+    <h1>Hapus Akun & Data Pribadi</h1>
+    <p class="legal-meta">Masukkan email dan password akun siswa Anda untuk menghapus atau menganonimkan data pribadi secara permanen.</p>
+
+    <form id="deleteForm">
+      <div class="form-group">
+        <label for="email">Email Akun Siswa</label>
+        <input id="email" type="email" required placeholder="nama@smkn1bms.sch.id">
+      </div>
+      <div class="form-group">
+        <label for="password">Password Konfirmasi</label>
+        <input id="password" type="password" required placeholder="Masukkan password Anda">
+      </div>
+      <button id="submitBtn" class="btn-danger" type="submit">Hapus Akun Saya Secara Permanen</button>
+    </form>
+
+    <div id="statusBox" class="status-msg"></div>
+
+    <nav class="legal-nav">
+      <a href="/">← Kembali ke Aplikasi</a>
+      <a href="/privacy">Kebijakan Privasi</a>
+      <a href="/terms">Syarat & Ketentuan</a>
+    </nav>
+  </main>
+
+  <script>
+    const form = document.getElementById('deleteForm');
+    const statusBox = document.getElementById('statusBox');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showStatus(msg, isOk) {
+      statusBox.textContent = msg;
+      statusBox.className = 'status-msg ' + (isOk ? 'status-ok' : 'status-err');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      showStatus('Memproses penghapusan akun...', true);
+
+      try {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        const loginRes = await fetch('/api/auth/login-siswa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const loginData = await loginRes.json();
+        if (!loginRes.ok || !loginData.success) {
+          throw new Error(loginData.message || 'Gagal memverifikasi akun.');
+        }
+
+        const delRes = await fetch('/api/users/me', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + loginData.data.token
+          },
+          body: JSON.stringify({ password })
+        });
+        const delData = await delRes.json();
+        if (!delRes.ok || !delData.success) {
+          throw new Error(delData.message || 'Gagal menghapus akun.');
+        }
+
+        localStorage.removeItem('kantin_token');
+        localStorage.removeItem('kantin_user');
+        form.reset();
+        showStatus(delData.message, true);
+      } catch (err) {
+        showStatus(err.message, false);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

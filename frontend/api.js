@@ -11,11 +11,14 @@
  * - Sama sekali tidak bergantung pada Google Apps Script (google.script.run / .gs).
  */
 
+const IS_LOCAL_DEV = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
 const API_CONFIG = {
-  BASE_URL: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  BASE_URL: IS_LOCAL_DEV
     ? (window.location.port ? `${window.location.protocol}//${window.location.hostname}:${window.location.port}/api` : 'http://localhost:5000/api')
     : '/api',
-  TIMEOUT_MS: 3000
+  TIMEOUT_MS: 12000,
+  ENABLE_MOCK_FALLBACK: IS_LOCAL_DEV
 };
 
 /* =====================================================================
@@ -127,10 +130,21 @@ async function apiRequest(endpoint, method = 'GET', body = null, token = null) {
   try {
     const response = await fetch(`${API_CONFIG.BASE_URL}${endpoint}`, options);
     clearTimeout(timeoutId);
+
+    const contentType = response.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await response.json() : null;
+
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      if (response.status === 503 && API_CONFIG.ENABLE_MOCK_FALLBACK) {
+        throw new Error(`HTTP 503: ${data?.message || response.statusText}`);
+      }
+      return {
+        success: false,
+        status: response.status,
+        message: data?.message || `Terjadi kesalahan server (${response.status}).`
+      };
     }
-    const data = await response.json();
+
     return data;
   } catch (error) {
     clearTimeout(timeoutId);
@@ -158,9 +172,15 @@ function call(fnName, ...args) {
       // 1. Coba hubungi backend Express terlebih dahulu
       return await dispatchNetworkCall(fnName, args);
     } catch (networkError) {
-      // 2. Jika backend offline/belum terhubung, jalankan Mock Data Engine
-      console.warn(`[API Info] Endpoint '${fnName}' menggunakan fallback Mock Data (${networkError.message})`);
-      return await dispatchMockCall(fnName, args);
+      // 2. Fallback ke Mock Data hanya saat development lokal jika backend offline/503
+      if (API_CONFIG.ENABLE_MOCK_FALLBACK) {
+        console.warn(`[API Info] Endpoint '${fnName}' menggunakan fallback Mock Data (${networkError.message})`);
+        return await dispatchMockCall(fnName, args);
+      }
+      return {
+        success: false,
+        message: 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda dan coba lagi.'
+      };
     } finally {
       triggerLoading(false);
     }

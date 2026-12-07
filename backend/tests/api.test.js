@@ -58,3 +58,32 @@ test('GET /api/auth/check-session verifies valid JWT and returns user payload', 
   assert.equal(body.data.id, 'USR-000001');
   assert.equal(body.data.role, 'siswa');
 });
+
+test('Security headers from helmet and rate-limit headers are present', async () => {
+  const res = await fetch(`${baseUrl}/api/health`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.ok(res.headers.get('ratelimit-limit'));
+});
+
+test('Legal pages /privacy, /terms, /delete-account return 200 HTML', async () => {
+  for (const route of ['/privacy', '/terms', '/delete-account']) {
+    const res = await fetch(`${baseUrl}${route}`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(html.includes('<!DOCTYPE html>'));
+  }
+});
+
+test('DELETE /api/users/me requires auth (401) and password (400)', async () => {
+  const unauth = await fetch(`${baseUrl}/api/users/me`, { method: 'DELETE' });
+  assert.equal(unauth.status, 401);
+
+  const token = jwt.sign({ id: 'USR-000001', nama: 'Budi', role: 'siswa' }, getJwtSecret());
+  const noPwd = await fetch(`${baseUrl}/api/users/me`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  });
+  assert.equal(noPwd.status, 400);
+});

@@ -89,6 +89,61 @@ router.post('/change-password', verifyToken, async (req, res, next) => {
   }
 });
 
+// Self-service Hapus Akun & Data Siswa (UU PDP / App compliance)
+router.delete('/me', verifyToken, async (req, res, next) => {
+  try {
+    const db = getDb();
+    const { password } = req.body || {};
+    if (!password) throw httpError(400, 'Password wajib diisi untuk konfirmasi penghapusan akun.');
+    if (req.user.role !== 'siswa') {
+      throw httpError(403, 'Penghapusan mandiri hanya tersedia untuk akun siswa. Hubungi admin sekolah.');
+    }
+
+    const { data: user, error: findErr } = await db
+      .from('users')
+      .select('id, password')
+      .eq('id', req.user.id)
+      .single();
+
+    if (findErr || !user) throw httpError(404, 'Akun tidak ditemukan.');
+
+    const match = await bcrypt.compare(String(password), user.password);
+    if (!match) throw httpError(401, 'Password konfirmasi salah.');
+
+    await Promise.all([
+      db.from('favorit').delete().eq('siswa_id', user.id),
+      db.from('notifikasi').delete().eq('user_id', user.id)
+    ]);
+
+    const { count: orderCount } = await db
+      .from('pesanan')
+      .select('id', { count: 'exact', head: true })
+      .eq('siswa_id', user.id);
+
+    if ((orderCount || 0) > 0) {
+      // Anonimisasi data pribadi jika ada riwayat transaksi keuangan sekolah
+      const { error: anonErr } = await db
+        .from('users')
+        .update({
+          nama: 'Akun Dihapus',
+          email: `deleted_${user.id}@deleted.local`,
+          kelas: '',
+          kode: '',
+          status: 'Nonaktif'
+        })
+        .eq('id', user.id);
+      if (anonErr) throw httpError(500, anonErr.message);
+    } else {
+      const { error: delErr } = await db.from('users').delete().eq('id', user.id);
+      if (delErr) throw httpError(500, delErr.message);
+    }
+
+    res.json({ success: true, message: 'Akun dan data pribadi Anda berhasil dihapus.' });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Admin: Kelola Siswa
 router.get('/siswa', verifyToken, requireRole(['admin']), async (req, res, next) => {
   try {
