@@ -11,7 +11,7 @@ INSERT INTO kategori (id, nama_kategori) VALUES
 ('KTG-000004', 'Lainnya')
 ON CONFLICT (id) DO NOTHING;
 
--- 2. AKUN KANTIN (Password default: bmskantin1 s/d bmskantin6)
+-- 2. AKUN KANTIN
 INSERT INTO kantin (id, nama_kantin, username, password, deskripsi, foto_url, status) VALUES
 ('KTN-000001', 'Kantin Nusantara', 'kantin1', '$2a$10$YIXz31mwBpAq3sz2USGMteBaLlzKSgJhqVArEX.O9XIpiRNtJJ2me', 'Kantin favorit siswa dengan menu masakan nusantara lengkap dan harga terjangkau.', '', 'Aktif'),
 ('KTN-000002', 'Kantin Sehat Bahagia', 'kantin2', '$2a$10$qySC1XMjpG8AeYku.RC.u.EV6KmNvvVKGszLUvtdzu68z8OG5ZtSW', 'Menyediakan makanan higienis, bergizi seimbang, dan bebas pengawet.', '', 'Aktif'),
@@ -21,14 +21,14 @@ INSERT INTO kantin (id, nama_kantin, username, password, deskripsi, foto_url, st
 ('KTN-000006', 'Kantin Es & Minuman', 'kantin6', '$2a$10$a1CWcN/PxNL82kTsccSjm.9dD/EMfu1XmyTCrIYsDu1uHEfIz4/gq', 'Pelepas dahaga dengan es teh, jus buah segar, dan susu kedelai.', '', 'Aktif')
 ON CONFLICT (id) DO NOTHING;
 
--- 3. AKUN ADMIN (Email/Username: admin1, admin2, admin3 / Password: bmsadmin123)
+-- 3. AKUN ADMIN
 INSERT INTO users (id, nama, email, password, kelas, kode, role, status) VALUES
 ('ADM-000001', 'Admin 1', 'admin1@smkn1bms.sch.id', '$2a$10$BarZFQYVOD1EN9H.bFcEX.cgaZufbYN611PA7Y7eO85Sk53WWd8ju', '', '', 'admin', 'Aktif'),
 ('ADM-000002', 'Admin 2', 'admin2@smkn1bms.sch.id', '$2a$10$BarZFQYVOD1EN9H.bFcEX.cgaZufbYN611PA7Y7eO85Sk53WWd8ju', '', '', 'admin', 'Aktif'),
 ('ADM-000003', 'Admin 3', 'admin3@smkn1bms.sch.id', '$2a$10$BarZFQYVOD1EN9H.bFcEX.cgaZufbYN611PA7Y7eO85Sk53WWd8ju', '', '', 'admin', 'Aktif')
 ON CONFLICT (id) DO NOTHING;
 
--- 4. AKUN SISWA DUMMY (20 Siswa / Password default: password123)
+-- 4. AKUN SISWA DUMMY (20 Siswa)
 INSERT INTO users (id, nama, email, password, kelas, kode, role, status) VALUES
 ('USR-000001', 'Budi Santoso', 'budi.santoso@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 1', '', 'siswa', 'Aktif'),
 ('USR-000002', 'Siti Aminah', 'siti.aminah@smkn1bms.sch.id', '$2a$10$o1Z2dPGmF9KI4OUqRBWxfu0YjBEjw9QD9dTUNNcQeilGoIvbhK3gC', 'X RPL 2', '', 'siswa', 'Aktif'),

@@ -238,7 +238,7 @@ function renderAuthForm(){
       <h3 style="font-size:16px; margin-bottom:4px;">Portal Pemilik Kantin</h3>
       <p class="text-muted text-sm mb-16">Silakan masuk menggunakan akun kantin</p>
       <div class="input-group"><label>Username Kantin</label>
-        <div class="input-wrap"><span class="material-icons">storefront</span><input id="f-username" placeholder="cth: kantin1"></div></div>
+        <div class="input-wrap"><span class="material-icons">storefront</span><input id="f-username" placeholder="Username kantin"></div></div>
       <div class="input-group"><label>Password</label>
         <div class="input-wrap"><span class="material-icons">lock</span><input type="password" id="f-password" placeholder="Masukkan password">
         <span class="material-icons toggle-eye" onclick="togglePw('f-password')">visibility</span></div></div>
@@ -250,7 +250,7 @@ function renderAuthForm(){
       <h3 style="font-size:16px; margin-bottom:4px;">Portal Administrator</h3>
       <p class="text-muted text-sm mb-16">Masuk untuk mengelola seluruh sistem</p>
       <div class="input-group"><label>Username / Email Admin</label>
-        <div class="input-wrap"><span class="material-icons">admin_panel_settings</span><input id="f-username" placeholder="cth: admin1"></div></div>
+        <div class="input-wrap"><span class="material-icons">admin_panel_settings</span><input id="f-username" placeholder="Username atau email admin"></div></div>
       <div class="input-group"><label>Password</label>
         <div class="input-wrap"><span class="material-icons">lock</span><input type="password" id="f-password" placeholder="Masukkan password">
         <span class="material-icons toggle-eye" onclick="togglePw('f-password')">visibility</span></div></div>
